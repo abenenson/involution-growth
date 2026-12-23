@@ -6,7 +6,7 @@
 This proves the growth-rate assertion of [Bean, Guttmann and Pantone, Conjecture 3](https://arxiv.org/pdf/2609.04352v1#page=4).
 The stretched-exponential equivalent and the numerical value of the ordinary rate remain outside the result.
 
-[Paper (PDF)](paper/involution-growth.pdf) · [TeX source](paper/involution-growth.tex) · [Definitions](Av1324Involution/Defs.lean) · [Limits](Av1324Involution/Growth.lean) · [Citation](CITATION.cff)
+[Paper (PDF)](paper/involution-growth.pdf) · [TeX source](paper/involution-growth.tex) · [Definitions](Av1324Involution/Defs.lean) · [Limits](Av1324Involution/Growth.lean) · [Citation](CITATION.cff) · [Preprint DOI](https://doi.org/10.5281/zenodo.25549327) · [Software DOI](https://doi.org/10.5281/zenodo.25549137)
 
 ## The comparison
 
