@@ -1,0 +1,696 @@
+% =============================================================================
+% Standalone article preamble.
+% Compatible with BOTH tectonic (XeTeX) and arXiv pdflatex.
+% Load order matters: amsmath + amsthm MUST precede newtxmath.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}% Inconsolata monospace, as ACM acmart pairs it with Libertine
+\usepackage[libertine]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- Editorial Palette (restrained, print-safe, colorblind-safe) ---
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}% bibliography URLs in the text font (LIPIcs style); the title footnote sets \urlstyle{tt} locally
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+% --- Section & Subsection Hierarchy ---
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+% Space above sections, subsections and paragraphs follows a 3 to 2 to 1 ratio.
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+% Floats are set once, so text around a figure or table is spaced like a subsection
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+% --- Running Headers (plain page 1, clean subtle rule thereafter) ---
+% Define \Title and \ShortTitle before \begin{document}. Set pdftitle
+% separately to the full title as plain text without any line breaks.
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyhead[R]{}% single-sided preprint: no repeated author name
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+% --- Theorem Environments ---
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Allow a page break before a theorem statement and keep its lines together.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}\AtBeginEnvironment{proposition}{\keepstatement}\AtBeginEnvironment{lemma}{\keepstatement}\AtBeginEnvironment{corollary}{\keepstatement}\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Clean Abstract Framing ---
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- List Spacing ---
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\newcommand{\Title}{Growth of 1324-avoiding involutions}
+\newcommand{\ShortTitle}{Growth of 1324-avoiding involutions}
+\hypersetup{pdftitle={Growth of 1324-avoiding involutions},pdfauthor={Adam Benenson},pdflang={en}}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/involution-growth}, v1.0.0.}}
+\date{December 2026}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+The exponential growth rate of involutions avoiding the classical pattern 1324 exists and equals the square root of the growth rate of all 1324-avoiding permutations. This proves the growth-rate assertion of Conjecture~3 of Bean, Guttmann and Pantone. Reflection gives the lower bound. For the upper bound we encode an ordered pair of involutions by a single ordinary avoider of at most the same length, after restricting to a family whose loss in exponential rate can be made arbitrarily small. A direct splice of two staircase diagrams can create a 1324 across the cut. We shift the matching of endpoints in successive cells and delete matches that cross recorded boundaries. With the common records fixed, reading the surviving diagram in both orientations recovers the two inputs. The same growth rate holds for every sublinear prescription of the number of fixed points with the correct parity. We prove these results and a quantitative comparison in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Reflect a permutation plot across the diagonal and place the copy below and to the right of the original. The result is an involution of twice the length. If the original avoids 1324, so does the copy, since 1324 is its own inverse. No occurrence can cross the gap because its last value must exceed its first. How much does this construction miss?
+
+Write $a_n$ for the number of permutations $\pi$ of length $n$ with no indices
+$i<j<k<l$ satisfying $\pi(i)<\pi(k)<\pi(j)<\pi(l)$. Write $b_n$ for the number of these permutations with $\pi^2=1$. At length four reflection gives only two of the nine involutions counted by $b_4$. At the level of exponential growth it gives the exact answer.
+
+\begin{theorem}\label{main}
+The ordinary and involution counts satisfy
+\[
+ L=\lim_{n\to\infty}a_n^{1/n}>1,\qquad
+ \lim_{n\to\infty}b_n^{1/n}=\sqrt L .
+\]
+\end{theorem}
+
+Existence of the involution limit was open. Bean, Guttmann and Pantone~\cite[Table~1]{BGP} placed the limsup in $(3.20,4.84)$. Kleiner and Mansour~\cite[Theorem~4]{KM} lowered the upper bound to $476/129\approx3.690$. Theorem~\ref{main} transfers every bound on $L$. With the preprint bounds of Gu~\cite[Theorem~1.1]{Gu} and Kleiner and Mansour~\cite[Theorem~1]{KM} it gives
+\[
+ 3.265<\sqrt{32/3}\le\sqrt L\le\sqrt{10^{12}/77741150041}<3.587 .
+\]
+The published bounds in~\cite{BB} give $3.204<\sqrt L<3.675$. Since the rate for 2413-avoiding involutions is $\sqrt2+\sqrt3$~\cite{BHV}, their count divided by $b_n$ tends to zero exponentially. This settles the conditional comparison in~\cite[\S4]{BGP}.
+
+Bean, Guttmann and Pantone~\cite[Conjecture~3]{BGP} also predict a stretched-exponential correction and a power of $n$, following the ordinary series analysis of Conway, Guttmann and Zinn-Justin~\cite{CGZ}. Taking roots loses both factors. Theorem~\ref{main} leaves the asymptotic equivalent and the value of $L$ undetermined.
+
+\subsection{Why pair two involutions?}
+One might hope to cut an involution into two reflected blocks. Even an increasing permutation defeats this plan. Fixed points may occupy the entire plot, and the points off the diagonal can interleave with the central part. Although $b_4^2>a_4=23$, we prove that for every $R>1$, all sufficiently large $n$ satisfy
+\begin{equation}\label{target}
+                   b_n^2\le R^{2n}a_n .
+\end{equation}
+
+The central part and one arm determine the involution (Figure~\ref{overview}). We divide that arm into cells and put a cut through each cell. Each of two inputs supplies one side of the cut. On the opposite arm we exchange the inputs and reflect. The difficulty is local. Two pairs of points, one from each of two adjacent cells, can interlace for the first time in the combined plot. To prevent this we change which endpoints are matched across each cut. The change required in one cell affects the next join. When the next cell fits in a short strip, we record that cell in full and keep the rest of the arm.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.19cm,y=.19cm,font=\small]
+\foreach \dx in {0,34}{
+\begin{scope}[shift={(\dx,0)}]
+\fill[accent!8] (10.5,10.5) rectangle (26.5,26.5);
+\fill[warm!8] (-.5,10.5) rectangle (10.5,26.5);
+\fill[warm!8] (10.5,-.5) rectangle (26.5,10.5);
+\draw[slate] (-.5,-.5) rectangle (26.5,26.5)
+(-.5,10.5)--(26.5,10.5) (10.5,-.5)--(10.5,26.5);
+\draw[slate,dashed] (16.5,-.5)--(16.5,26.5) (-.5,16.5)--(26.5,16.5);
+\node at (5,5) {$\varnothing$};
+\end{scope}}
+\foreach \a/\b in {0/15,1/17,2/18,3/19,4/20,5/21,6/22,7/23,8/12,9/25,10/11,11/10,12/8,13/26,14/14,15/0,16/24,17/1,18/2,19/3,20/4,21/5,22/6,23/7,24/16,25/9,26/13} \fill (\a,\b) circle (1.45pt);
+\node at (21.5,20.5) {$A$};
+\node at (23,2) {$B$};
+\node at (1.3,23.4) {$B^\top$};
+\node at (13,-3) {Input $X$};
+\begin{scope}[shift={(34,0)}]
+\foreach \a/\b in {13/26,16/24,14/13,25/16,26/12} \fill[accent] (\a,\b) circle (1.6pt);
+\foreach \a/\b in {11/10,12/8,15/0,18/1,19/2,20/3,21/4,22/5,23/6,24/7,10/11,8/14,0/15,1/18,2/19,3/20,4/21,5/22,6/23,7/25} \fill[warm] (\a-.32,\b-.32) rectangle (\a+.32,\b+.32);
+\node at (21.5,20.5) {$H$};
+\node at (23.1,1.8) {$S_{XY}$};
+\node at (2.4,24.3) {$S_{YX}^\top$};
+\node at (13,-3) {Output $W(X,Y)$};
+\end{scope}
+\end{tikzpicture}
+\caption{A sweep with a single cell on each arm, in ordinary plot coordinates. The empty square leaves the centre $A$ and a cell $B$ with its transpose. Dashed cuts split the endpoint lists. The output uses the centre $H$ once, splices $X$ to $Y$ in the southeast and reflects the opposite splice in the northwest. One match per arm disappears. The plots retain the original labels.}\label{overview}
+\end{figure}
+
+\subsection{The finite comparison}
+The price of pairing is the number of possible records. Two integers govern this price. The first limits the number of steps in the sweep, the second the number of endpoint labels lost at each step.
+
+\begin{theorem}\label{bounds}
+For positive integers $n,t,T$, set $\rho=\lfloor n/t\rfloor$, $s_0=\lfloor n/T\rfloor$ and $F(n,j)=\sum_{i=0}^j\binom ni$. Define
+\[
+ q_0=1,\quad q_k=T(q_{k-1}+2)\ (1\le k\le t),\qquad P=4+\sum_{k=1}^t(q_k+4).
+\]
+Then
+\begin{equation}\label{finite}
+ b_n^2\le C(n,t,T)^2 a_n,\qquad
+ C(n,t,T)=(n+1)^P F(n,s_0)^{2(t+1)} F(n,\rho)^2\,16^\rho .
+\end{equation}
+For $E_n=n(\log\log n)^2/\log n$ and all sufficiently large $n$,
+\begin{equation}\label{cost}
+ E_n/64\le\min_{t,T\ge1}\log C(n,t,T)\le1024 E_n .
+\end{equation}
+\end{theorem}
+
+In particular $b_n\le\sqrt{a_n}\exp(1024E_n)$ eventually. Since $E_n=o(n)$, this gives~\eqref{target}. The lower bound in~\eqref{cost} measures the cost of the displayed formula alone. Actual records may be much cheaper.
+
+\subsection{Related work}
+Bóna, Homberger, Pantone and Vatter~\cite[Proposition~2.2]{BHPV} give the reflection bound for skew indecomposable involution patterns. Bean, Guttmann and Pantone~\cite[Proposition~6 and \S4]{BGP} restate it and report counts through length 34 for 1324. We use the first occupied square and residual 213-avoiding involution of Kleiner and Mansour~\cite[\S4.1]{KM}, retaining a possible fixed corner in the centre.
+
+The two-colour bound below uses the merge of Claesson, Jelínek and Steingrímsson~\cite[Lemma~3 and Corollary~5]{CJS}. Bevan, Brignall, Elvey Price and Pantone~\cite[\S2]{BB} describe 1324-avoidance by a descending staircase. Our sweep starts at the centre. We use Gu's forest orders and interleaving test~\cite[Lemmas~2.1--2.2]{Gu} to control a join when its two sides come from different diagrams.
+
+\begin{corollary}[Using published results]\label{short}
+For every nonempty skew indecomposable involution pattern of length at most four, the involution growth rate exists and equals the square root of the ordinary growth rate.
+\end{corollary}
+\begin{proof}
+No proper nonempty prefix lies wholly above the remaining values. Through length two only $1$ and $12$ qualify, leaving no nonempty avoiders and only the decreasing permutation, respectively. For $123$ the Catalan counts~\cite[\S1]{BHPV} give rate four. Simion and Schmidt's involution counts $\binom n{\lfloor n/2\rfloor}$~\cite{SS} give rate two~\cite[Proposition~2.3]{Jag}.
+
+Two operations preserve both counts. Reversing positions and values (a half-turn) preserves occurrences and commutes with inversion. We may reverse an increasing prefix of the smallest two or three letters by the exchange theorems for permutations~\cite[p.~133]{BWX} and involutions~\cite[Corollaries~4.3, 5.4]{Jag}. Thus $123$ gives $213$, then $132$, exhausting length three.
+
+From $1234$ we get $2134$ and $3214$ by exchange, then $1243$ and $1432$ by half-turn. Exchanging the first two letters of $1243$ gives $2143$. Jaggard's classification builds on Guibert~\cite{Gui} and the Motzkin count of $2143$ by Guibert, Pergola and Pinzani~\cite{GPP}. For $1234$ Regev~\cite{Reg} gives rates nine and three~\cite[\S2, after Proposition~2.1 and Table~3]{BHPV}. His Motzkin formula for involutions appears in~\cite[Proposition~2.5]{Jag} and~\cite[Theorem~15]{Ges}. Only $1324$ remains, covered by Theorem~\ref{main}.
+\end{proof}
+
+\section{Counting and reflection}\label{rates}
+The skew sum $\alpha\ominus\beta$ places $\alpha$ before and above $\beta$. As in the opening construction, avoidance passes to the sum. Splitting at the known length of the first block gives $a_{i+j}\ge a_i a_j$. In particular $a_n$ is nondecreasing, since the decreasing permutation always qualifies. We take $a_0=b_0=1$.
+
+\paragraph{An exponential bound.}
+Scan from left to right, colouring a point blue if it exceeds an earlier blue value or would complete a red 132. Colour it red otherwise. Red avoids 132. To see that blue avoids 213, suppose blue values $b,c,d$ appear in that order with $c<b<d$. An entry before $b$ with value below $c$ would give a 1324 with them. The first blue value $e\le c$ therefore comes after $b$ and no later than $c$. It must have red witnesses $f,g$ in that order with $f<e<g$. Both follow $b$, since $f<c$. Then $g<b$ by the colour rule, so $f,g,e,d$ form a 1324.
+
+In a 213-avoider, all entries before the minimum exceed all entries after it. Recursively encode the left part, then an opening parenthesis, the right part and a closing parenthesis. The mate of the last parenthesis determines the split, and the sizes determine the value sets. Rotation by a half-turn gives the same bound for 132-avoiders. The two colour masks in position and value order take $2n$ bits. The masks give the lengths of the two words, which take another $2n$ bits and determine the two patterns. Hence $a_n\le16^n$.
+
+Following Arratia~\cite{Arr}, for fixed $k>0$ write $n=qk+r$ with $0\le r<k$. Then $a_n\ge a_k^q$, so the liminf of the roots dominates each $a_k^{1/k}$. Thus the limit exists and equals their supremum $L$, finite by the encoding and greater than one since $a_2=2$.
+
+\begin{proposition}[Prescribed fixed points]\label{fixed}
+Write $b_{n,f}$ for the count with exactly $f$ fixed points. For $0\le f\le n$ with $f\equiv n\bmod 2$,
+\begin{equation}\label{lower}
+ a_{(n-f)/2}\le b_{n,f}\le b_n .
+\end{equation}
+If these conditions hold eventually and $f=f(n)=o(n)$, then $b_{n,f}^{1/n}\to\sqrt L$.
+\end{proposition}
+\begin{proof}
+Put $m=(n-f)/2$. Send an ordinary avoider $\pi$ of length $m$ to $\pi\ominus\mathrm{id}_f\ominus\pi^{-1}$. The middle block is increasing. Inversion reverses and inverts the blocks, so the result is an involution. Exactly the middle block stays fixed, and the first block recovers $\pi$. This proves~\eqref{lower}. Taking $f=n\bmod 2$ gives $\liminf b_n^{1/n}\ge\sqrt L$ independently of the upper bound. For the final assertion, $m\to\infty$ and $m/n\to1/2$, so $a_m^{1/n}=(a_m^{1/m})^{m/n}\to\sqrt L$. Apply the upper half of Theorem~\ref{main}, proved below.
+\end{proof}
+This includes fixed-point-free involutions along even lengths. Opposite parity is impossible because all other points come in pairs. Prescribing $n$ fixed points leaves only the identity.
+
+\section{The centre and the staircase}\label{geometry}
+Use positions and values $0,\ldots,n-1$, with $n>0$. In ordinary plot coordinates put
+$m=\min_i\max(i,\pi(i))$. No point lies in $[0,m)^2$. The points with both coordinates at least $m$ form the \emph{centre}. The remaining points form the southeast arm (value below $m$) and its transpose (position below $m$).
+
+As in~\cite[\S4.1]{KM}, the centre avoids 213. Indeed, $\pi(m)\le m$ by first contact and symmetry. In a central descent the earlier position and the smaller value must both strictly exceed $m$, since either equality would force the fixed corner, which cannot participate in such a descent. A central 213 could then be preceded by a point in $[0,m]^2$ to make a 1324.
+
+\subsection{Two orders on a cell}
+On the centre and southeast arm use coordinates $(a,x)=(i,n-1-\pi(i))$, called the opening and closing coordinates. Both increase in reading order. Thus a forbidden quadruple in increasing opening order has closings
+\begin{equation}\label{four}
+                   x_4<x_2<x_3<x_1 .
+\end{equation}
+Exchanging the axes preserves this test, since the permutation $4231$ of closing ranks is self-inverse. We will exchange them at each step. A cell is a partial matching of coordinates. Call it valid when it has no three points with
+\begin{equation}\label{three}
+             a_1<a_2<a_3,\qquad x_3<x_1<x_2 .
+\end{equation}
+In the initial orientation this excludes 213. In the parenthesis encoding above, the minimum starts the last tree, its right part forms its children and the left part consists of preceding trees. The two orders are precisely the orders of opening and closing parentheses. We use the original coordinate labels, allowing gaps.
+
+\paragraph{One sweep step.}
+Start with the centre as current cell $A$ and the southeast arm as remainder. Maintain numbers $\lambda,b,c$ such that $A$ has $\lambda\le a<b,\ x<c$ and the remainder has $a\ge\lambda,\ x\ge c$. Initially $\lambda=m$ and $c=n-m$. Take $b$ one past the largest opening of $A$, or $\lambda$ for an empty cell.
+
+\begin{lemma}[Sweep step]
+The remainder points with $a<b$ form a valid cell after axis exchange. The next lower bounds are $(c,b)$.
+\end{lemma}
+Take the remainder points with $a<b$ as the next cell $B$ in exchanged coordinates $(x,a)$. The rest has $a\ge b,\ x\ge c$. After the exchange the new lower bounds are $(c,b)$. If $B$ violated~\eqref{three}, its three points in old opening order would have old closings in relative order $312$. They all precede the last opening of $A$ by distinctness. That last point completes~\eqref{four}. Thus $B$ is valid.
+
+\paragraph{The join test.}
+Read the openings of $A$ and closings of $B$ together along their shared axis. In either cell call two endpoints in one order \emph{nested} if their partners occur in reverse order. A join is legal if it has no subsequence
+\begin{equation}\label{join}
+ i<j<k<l,\qquad i,k\text{ nested closings of }B,\qquad
+ j,l\text{ nested openings of }A .
+\end{equation}
+\begin{lemma}[Join test]
+Two consecutive valid cells together avoid~\eqref{four} exactly when their join is legal. An entire swept diagram avoids~\eqref{four} if all cells are valid and all joins legal.
+\end{lemma}
+Consider an occurrence of~\eqref{four} confined to these two cells. Cell $A$ lies above $B$ in the current orientation. If the second point of~\eqref{four} is in $B$, the first three points are in $B$ and violate its validity after exchange. If the second is in $A$, the fourth is there too. The third cannot be in $A$ by validity, so the first and third lie in $B$. This leaves exactly~\eqref{join}. In particular every original join is legal.
+
+This test suffices recursively. If the fourth point lies in $A$, all earlier points lie in $A$ or $B$ because the rest starts at $b$. Otherwise the fourth has closing at least $c$, so all four points lie outside $A$. This argument still works after deletions with the original bounds kept fixed. Recomputing $b$ from the last surviving opening could move a point of $B$ into the rest and lose the original split. We keep $b$ even if the whole of $A$ disappears.
+
+\subsection{Cuts that agree along a join}
+A cut $(u,v)$ separates openings at $u$ and closings at $v$, with equality on the right. We require that every closing $x<v$ have opening $a<u$, and that the \emph{through} points
+\[
+                         a<u,\qquad x\ge v
+\]
+be nested pairwise. All other points lie wholly on the left or wholly on the right. Write $(o_r,c_r)$ for the through points in increasing opening order, indexed by $0\le r<h$. Their closings decrease strictly.
+
+Within the centre put the cut $u$ after all $i$ with $i\le\pi(i)$ and before all $j$ with $j>\pi(j)$. If $j<i$, the positions $\pi(j),j,i$ would give a central 213. Take $u=0$ for an empty centre. With $v=n-u$, symmetry shows that a transposed pair has one point wholly on each side, while the through points are precisely the fixed points. They are nested since $x=n-1-a$.
+
+Pass from $A$ to $B$ by prescribing $u$ as the closing cut of $B$. Choose its opening cut $w$ just after the last opening whose closing is below $u$, or zero if none exists. This gives a cut. Indeed, if two through openings in increasing order also had increasing closings, the last opening used to define $w$ would follow both and close earlier than either, violating~\eqref{three}. The two cells now agree on the cut.
+
+\section{Repairing a splice}\label{local}
+Take ordered inputs $X,Y$ with the same sweep bounds, cuts and through counts. At each cell keep the complete left points of $X$ and the complete right points of $Y$. For $d\ge0$ select through matches from
+\begin{equation}\label{shift}
+                      (o^X_{r+d},c^Y_r),\qquad 0\le r,\quad r+d<h .
+\end{equation}
+Indices always refer to the original chains. Deleting a match never changes another match. Each side supplies disjoint complete and through endpoints, so the result is a matching.
+
+\paragraph{Validity inside a cell.}
+Suppose~\eqref{three} occurs. If $x_1<v$, points 1 and 3 are complete left points. Point 2 also opens on the left. If it is through, restore its original closing in $X$, still at least $v$. Either way $X$ violates validity. If $x_1\ge v$, point 2 must open on the right, since two through points are nested. Points 2 and 3 are then complete right points. Restore the opening of point 1 if needed to contradict validity in $Y$.
+
+\subsection{How a direct splice fails}
+Consider two local joins in Figure~\ref{example}. Cell $A$ opens in order $j,l,z$ and closes in order $l,j,z$. Cell $B$ opens in order $k_0,i,k_1,k_2,i'$ and closes in order $i,i',k_2,k_1,k_0$. Letters name points in either order. Cut $A$ after opening $j$ and before all its closings. Cut $B$ after all openings and after closing $i'$. The through chains are $j$ and $k_0,k_1,k_2$. Both cells exclude~\eqref{three}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.83cm,y=0.68cm,font=\small]
+\draw[slate,dashed] (3.5,.45)--(3.5,-3.43);
+\foreach \y/\name in {0/X,-1/Y,-2/{Direct},-3/{Shift by one}}{
+\node[anchor=east] at (0,\y) {\name};}
+\foreach \y/\word in {0/{i,j,i',l,k_2,k_1,k_0,z},-1/{j,i,i',k_2,k_1,k_0,l,z},-2/{i,j,i',k_2,k_1,k_0,l,z},-3/{i,j,i',\cdot,k_1,k_0,l,z}}{
+\foreach \letter [count=\p] in \word {\node at (\p,\y) {$\letter$};}}
+\foreach \p in {1,2,6,7} {\draw[warm,thick] (\p-.27,-2.32)--(\p+.27,-2.32);}
+\draw[accent,thick,rounded corners] (4.64,-3.38) rectangle (6.36,-2.61);
+\end{tikzpicture}
+\caption{Openings of $A$ and closings of $B$ along the shared axis. The prefix of $X$ and suffix of $Y$ create the underlined 1324. Shifting changes the partner of both boxed closings. The dot marks a deletion.}\label{example}
+\end{figure}
+
+The only nested openings are $j,l$. In $X$ the only closing before $j$ is $i$ and the only one between $j$ and $l$ is $i'$. They are not nested. In $Y$ no closing precedes $j$. Splicing puts $k_0$ between $j$ and $l$.
+
+Now $i,j,k_0,l$ violate~\eqref{join}. Shift $B$ by one. Closings $k_0,k_1$ now take openings $k_1,k_2$, both after the opening of $i$. Thus $i$ nests with neither. The example illustrates a single join, without requiring the cells to come from a symmetric plot.
+
+\subsection{Which through points can cause trouble?}
+Let $A,B$ have through counts $h,g$ and shifts $d,e$. In each original input use the following counts.
+\begin{itemize}
+\item Let $\alpha$ count through indices $r$ of $A$ for which some complete right point $(l,y)$ has $y<c_r^A$.
+\item For $z\le u$ let $\beta(z)$ count through indices $s$ of $B$ for which some complete left point $(a,i)$ has $i<z$ and $o_s^B<a$.
+\item Put $p(r)=\beta(o_r^A)$ for $0\le r<h$.
+\end{itemize}
+Here superscripts $A,B$ specify cells. We use subscripts $X,Y$ on the counts to specify inputs. Each witness works for all smaller indices in its chain. Thus the sets counted are initial segments, and $p$ is nondecreasing. In Figure~\ref{example}, $p_X(0)=1$ and $p_Y(0)=0$, although $\beta_X(u)=\beta_Y(u)=3$. Thus $d=0,e=1$ gives equality in the profile inequality below.
+
+\begin{lemma}\label{safe}
+Suppose the original joins are legal and $\beta_X(u)=\beta_Y(u)$. The new join is legal if every retained match of $A$ with right index $r$ satisfies
+\begin{equation}\label{conditions}
+ r<\alpha_Y\ \Longrightarrow\ r+d<\alpha_X,\qquad
+ p_X(r+d)\le p_Y(r)+e .
+\end{equation}
+Any subset of the shifted matches of $B$ may be used.
+\end{lemma}
+\begin{proof}
+Assume~\eqref{join}. Nested openings both left of $u$ in $A$ remain nested in $X$. Indeed, a through closing stays later than all complete left closings, and through closings retain their relative order. Likewise nested closings both on the right in $B$ remain nested in $Y$.
+
+If $k<u$, both closings are complete left points of $B$. When $l<u$ the whole violation transfers to $X$. Otherwise $j$ must open a through point, since its closing exceeds that of $l$. Its right index $r$ satisfies $r<\alpha_Y$. By~\eqref{conditions} the original opening at $j$ has a nested partner somewhere on the right in $X$. This partner still follows $k$, giving the same contradiction.
+
+If $j\ge u$, both openings are complete right points of $A$. When $i\ge u$ the violation transfers to $Y$. Otherwise $k$ closes a through point of $B$ with right index $s$, since its opening precedes that of $i$. Now $s+e<\beta_X(u)=\beta_Y(u)$. In $Y$ some closing before $u$ nests with $k$ and can replace $i$.
+
+Finally let $j<u\le k$. Both middle endpoints must be through, with right indices $r,s$ respectively. The witness $i$ shows
+\[
+                 s+e<p_X(r+d)\le p_Y(r)+e .
+\]
+So in $Y$ a closing before the original opening $o_r^A$ nests with $k$. This opening precedes $u$, and its closing is the one used in the splice, so it still nests with $l$. This contradicts legality in $Y$.
+\end{proof}
+
+\subsection{Recording boundaries instead of a whole profile}
+The propagated cut makes $\beta(u)=g$ automatic. If $w=0$ there are no through openings. Otherwise the opening at $w-1$ closes below $u$, and every through opening precedes it strictly. That last opening witnesses every index.
+
+For an outgoing shift $e\ge0$ take bin width $E=e+1$ and an integer $q$ with $qE>n$. Group inputs by $\alpha$ and the $q$ boundaries
+\[
+       D_k=\#\{r<h:p(r)<kE\},\qquad 0\le k<q .
+\]
+For every boundary $D_k$ and for $\alpha$, discard the matches of $A$ whose index interval $(r,r+d]$ contains that boundary. This removes at most $(q+1)d$ matches, even if the profile has a jump of size $g$.
+
+For a surviving match the implication in~\eqref{conditions} follows at $\alpha$. If the second inequality failed, the first multiple $kE$ strictly above $p_Y(r)$ would be at most $p_Y(r)+e+1\le p_X(r+d)\le n$. Then $k<q$ and $r<D_k\le r+d$, a contradiction. Thus Lemma~\ref{safe} applies. The centre starts with $d=0$, so it loses no points. The next cell receives the shift $e$ and may itself be pruned at the next join. Singleton bins need no shift. Section~\ref{sharp} shows why a wider bin can force the full loss of $E-1$ matches.
+
+\paragraph{A jump in the profile.}
+The distinction between rounding and pruning matters even if the two profiles agree exactly. Take $h=8$, $d=1$, $e=2$ (width three) and suppose both profiles have values
+\[
+                 0,\ 1,\ 1,\ 8,\ 8,\ 8,\ 8,\ 8 .
+\]
+The two thresholds 3 and 6 give the same boundary $D_1=D_2=3$. The right index $2$ would take opening $3$, raising the count from 1 to 8. This would exceed the allowance of two in~\eqref{conditions}. Discarding this one match handles both thresholds. If also $\alpha=6$, we discard right index 5 as well. Figure~\ref{loss} shows the resulting matching. In particular, closing 3 still takes opening 4. Renumbering after a deletion would change the inequalities at the next join.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.97cm,y=1cm,font=\small]
+\node[anchor=east] at (-.55,1.2) {Openings of $X$};
+\node[anchor=east] at (-.55,0) {Closings of $Y$};
+\foreach \r in {0,...,7}{
+\node at (\r,1.2) {$\r$};
+\node at (\r,0) {$\r$};}
+\foreach \r in {0,1,3,4,6}
+\draw[accent,very thick] (\r,.23)--(\r+1,.97);
+\foreach \r in {2,5}
+\draw[warm,dashed,thick] (\r,.23)--(\r+1,.97);
+\foreach \r in {0,3,6}
+\draw[warm] (\r,1.2) circle (.2);
+\foreach \r in {2,5,7}
+\draw[warm] (\r,0) circle (.2);
+\end{tikzpicture}
+\caption{An incoming shift of one leaves two end labels unmatched. Dashed edges cross recorded boundaries and are pruned. The circled endpoints give the two loss sets, shown by original index. Closings run in decreasing coordinate order.}\label{loss}
+\end{figure}
+
+\section{From one arm to two inputs}\label{global}
+Fix the records just described along a finite sweep, including the bounds and cuts. In each processed cell also fix two sets of coordinate labels, the through openings and through closings omitted by~\eqref{shift} and the pruning rule. Each input lists the openings it would lose as first input and the closings it would lose as second input. If $J$ matches are pruned after shifting, each set has size at most $d+J$. The sets need not come from the same through points.
+
+\paragraph{Stopping the sweep.}
+At the last processed cell use the incoming shift with no further pruning. Delete the strip of remainder points with $a<b$ and record it exactly. Keep the rest of the remainder from $X$ unchanged. This tail lies strictly beyond the current cell in both coordinates, so no forbidden pattern can meet both. Now work backwards. At each step undo the exchange of axes and adjoin the spliced cell. Its endpoints satisfy the original bounds since they are drawn from the two original cells. Lemma~\ref{safe} and the recursive join test prove avoidance throughout.
+
+\paragraph{Why the coordinate sets suffice.}
+We must still show that no two points use the same coordinate, and that standardizing the output preserves the decoder.
+\begin{lemma}[Occupancy]
+For each coordinate label on either axis of a region being assembled, its occupancy has one of two forms.
+\begin{enumerate}
+\item It equals its occupancy in a specified input, $X$ or $Y$, chosen by the label and the common records.
+\item The label was occupied in every input and is absent in every output.
+\end{enumerate}
+\end{lemma}
+In a single spliced cell, labels below the cut on each axis come from $X$, and those at or above it from $Y$, except for the common losses. At the stop the tail uses $X$ except for the recorded strip. In particular, every remainder label on the opening axis below $b$ is either always absent there or deleted there.
+
+For the induction step, only labels $a<b$ can be shared by the current cell and the remainder, since $x=c$ separates their closing coordinates. In the remainder such a label belongs only to the next cell, as a closing with cut $u$. Both cells therefore consult the same input according as $a<u$ or $a\ge u$. At the stop an always absent label can consult either input. The original matching prevents a collision. If either part deletes a label common to all inputs, the other part never uses it. Otherwise taking the union preserves the chosen input's occupancy. This proves both the matching property and the two alternatives, including for the remainder alone.
+
+\paragraph{Using the centre once.}
+Write $H(X,Y)$ for the resulting centre and $S(X,Y)$ for the resulting southeast arm. Let $\tau$ transpose ordinary positions and values. In traversal coordinates it sends $(a,x)$ to $(n-1-x,n-1-a)$. We have
+\[
+                   \tau H(X,Y)=H(Y,X).
+\]
+Indeed transposition exchanges complete left and right points of each original centre. The original through points are fixed points, matched without shift or pruning, so transposition exchanges the two inputs at each index. Form
+\begin{equation}\label{whole}
+ W(X,Y)=H(X,Y)\cup S(X,Y)\cup\tau S(Y,X).
+\end{equation}
+The two arms occupy disjoint position and value ranges. Each arm with the centre is an avoiding matching, by the construction in one orientation or its transpose. A 1324 using the northwest arm must start there, as all its positions precede the other regions. It could then contain no southeast point, whose value would be smaller. Thus $W$ avoids 1324.
+
+Every position at least $m$ was occupied in the original centre together with the southeast arm. Every value below $m$ was occupied in that arm alone. The two occupancy alternatives thus give common position sets in~\eqref{whole}, first for positions at least $m$, then by reflection for positions below $m$. Since $\tau W(X,Y)=W(Y,X)$, value sets are common too. Standardization replaces each occupied position and value by its rank. Within this family it is reversible.
+
+\begin{proposition}[Decoding]
+Within a fixed family the standardized output determines the ordered pair. If its common length is $s$ and the family size is $M$, then
+\begin{equation}\label{inject}
+                         M^2\le a_s\le a_n .
+\end{equation}
+\end{proposition}
+Read positions at least $m$ in $W$ and again in $\tau W$. These two readings give the splices in opposite orders. In each reading split off the current cell at $x<c$ and exchange the axes of the remainder to continue. Restore the recorded strip at the stop. The first reading gives the tail of $X$ and the second that of $Y$.
+
+In each cell the first reading gives the complete left points and surviving through openings of $X$. The second gives its complete right points and surviving through closings. Through points are recognizable in either reading by the two cut inequalities. Restore the two omitted sets and match increasing openings to decreasing closings. Nesting forces exactly this matching. For example, in Figure~\ref{loss} the first reading lacks openings of indices $0,3,6$ and the second lacks closings of indices $2,5,7$. The record supplies their actual coordinate labels, so sorting the restored sets suffices even when the labels have gaps. Interchanging readings recovers $Y$ as well. Finally each original arm determines its own transpose. This proves~\eqref{inject} by monotonicity. The square counts ordered pairs, including equal inputs. Both orientations are available from one output.
+
+\section{The cost of the records}\label{bill}
+We now choose the shifts. A small outgoing shift requires many profile boundaries. Each boundary can cost the full incoming shift. We therefore plan the scales backwards from a bound on the number of steps.
+
+Use the parameters of Theorem~\ref{bounds}. Stop when $b-\lambda\le\rho$. Each continuation raises $\lambda+c$ by $b-\lambda\ge\rho+1$ since the new lower bounds are $c,b$. The sum starts at $n$ and never exceeds $2n$. Thus there are at most $t$ continuations and one terminal cell. The deleted strip has at most $\rho$ points.
+
+With $k$ continuations still available maintain $(q_k+2)d\le s_0$. This holds initially for $k=t$ and $d=0$. If continuing, take $q=q_k$, $e=\lfloor n/q_k\rfloor$ and $E=e+1$. Then $q_k E>n$ and
+\[
+ (q_{k-1}+2)e\le (q_{k-1}+2)n/q_k=n/T .
+\]
+This proves the next invariant, even when $q_k>n$. The current shift and pruning omit at most $d+(q_k+1)d\le s_0$ labels on each axis. At the stop the shift alone meets the same bound.
+
+\paragraph{Counting the choices.}
+First fix $m,u,h,b$ at the centre. Each continuation fixes the next upper bound, opening cut and through count, then $\alpha$ and $q_k$ boundaries. Each scalar has at most $n+1$ choices. They determine whether to continue. This explains $P$ in~\eqref{finite}. The second factor pays for two lost sets per processed cell. The last two specify the strip by its supports and internal permutation. Given the supports its size $j$ is known and there are at most $a_j\le16^\rho$ possibilities.
+
+At each choice keep a largest class of identical records. If a step has at most $w$ options and leaves $m'$ inputs, at most $wm'$ entered that step. Multiply these inequalities along the chosen path. An early stop omits factors of at least one, so the product of the charges is at most $C(n,t,T)$. Hence $b_n\le CM$, and~\eqref{inject} proves~\eqref{finite}.
+
+Appendix~\ref{tuning} proves~\eqref{cost}. Taking roots in~\eqref{target} now gives $\limsup b_n^{1/n}\le R\sqrt L$ for every $R>1$. Letting $R$ decrease to one and using~\eqref{lower} proves Theorem~\ref{main}.
+
+\section{Sharpness at one join}\label{sharp}
+Is losing an entire bin minus one an artefact of using a shift? Fix the unshifted central splice and the complete halves of the next cell. Allow \emph{any} rematching of the through endpoints, with deletions.
+
+\begin{proposition}\label{forced}
+For each $D\ge1$ there are two avoiding involutions with identical sweep records at bin width $D+1$ for which the forward splice must lose at least $D$ through matches. Shifting by $D$ suffices in both directions.
+\end{proposition}
+\begin{proof}
+Set $g=8D$, $m=g+3$, $n=2m+5$. In positions $m$ through $n-1$ place the following letters, with $K=k_{g-1}\cdots k_D$, $J=k_{D-1}\cdots k_0$ and a bar at $u=m+6$.
+\[
+\begin{array}{c@{\quad}cccccc|cccc}
+ X&a&i&z'&j&i'&v&K&l&J&z\\
+ Y&a&z'&j&i&i'&v&K&J&l&z
+\end{array}
+\]
+Pair $z'$ with $z$ and $v$ with $l$, and fix $j$. Assign values from $m-1$ down to zero. Start with $a$, then read $k_0$ through $k_{g-1}$ in index order, inserting $i$ just before $k_D$. End with $i'$ and complete by transposition. First contact occurs at $a$. The centre has pattern 52431, with nested openings $(j,v),(j,l)$. In the outer opening order the closing ranks begin at one, descend through the largest $D$ ranks, visit two, descend through the remaining $k$ ranks and end at three. This excludes~\eqref{three}. In $X$ among the outer closings before $j$, only $i$ can nest, and its later nested partners $J$ follow $l$. In $Y$ only $a$ precedes $j$ and it nests with nothing. Thus the original joins are legal. The two-arm argument of Section~\ref{global} proves avoidance.
+
+Take $t=T=2$, so $q_2=16$ and $e=D$. The widths $n-m,m$ lie on opposite sides of $\lfloor n/2\rfloor$, so the sweep continues once and stops with empty remainder. The last outer opening $i'$ gives $w=n$. Both inputs have $h=\alpha=1$, the same bounds and $g$ through points in the outer cell. The profiles at zero are $D$ and zero, in the same bin. Nothing is lost in the centre. The first $D$ through openings coincide as label sets, as do the last $D$ through closings by index, all in $K$. Thus even the recorded losses agree.
+
+In the forward splice all available through closings lie between $j$ and $l$. Matching any of the first $D$ openings to any such closing creates~\eqref{join} with $i,j$, that closing and $l$. The shift by $D$ works by Lemma~\ref{safe}. Figure~\ref{overview} shows $D=1$.
+\end{proof}
+
+\section{Conclusion and questions}
+Reflection gives the same exponential rate when the prescribed number of fixed points is sublinear and has the same parity as the length. Pairing explains why the remaining freedom costs so little at that scale. Two questions probe where the explanation ends.
+
+\paragraph{How close is the pairing?}
+A precise target is $b_n^2=a_n n^{O(1)}$, meaning $|\log(b_n^2/a_n)|=O(\log n)$. Suppose $a_n\sim A L^n\mu^{\sqrt n}n^g$ and $b_n\sim B L^{n/2}\nu^{\sqrt n}n^h$, with $A,B,\mu,\nu>0$. Taking logs in $a_n\le b_{2n}$ and cancelling $n\log L$ gives $\log\mu\le\sqrt2\log\nu$ after division by $\sqrt n$ and passage to the limit. Hence $\nu\ge\mu^{1/\sqrt2}$. At equal lengths,
+\[
+ \log(b_n^2/a_n)=(2\log\nu-\log\mu)\sqrt n+(2h-g)\log n+\log(B^2/A)+o(1).
+\]
+A polynomial upper loss forces $\nu\le\sqrt\mu$. The two-sided target holds exactly when $\nu=\sqrt\mu$. The estimated power $-0.525$ in $\sqrt{a_n}/b_n$~\cite[\S3.3]{BGP} suggests $n^{1.05}$ growth for $b_n^2/a_n$. Testing the stretched factor by pairing requires log loss below order $\sqrt n$, beyond retuning~\eqref{finite}.
+
+\paragraph{Which symmetries give the square root?}
+Does Corollary~\ref{short} extend to every skew indecomposable involution pattern? For 1324 let $c_n$ count avoiders fixed by reverse-complement $\mathrm{rc}$. This half-turn preserves 1324 and reverses skew blocks. From any avoider $\pi$ we obtain fixed avoiders $\pi\ominus\mathrm{rc}(\pi)$ and $\pi\ominus1\ominus\mathrm{rc}(\pi)$, each recovering $\pi$ from its first block. Thus $c_n\ge a_{\lfloor n/2\rfloor}$ and $\liminf c_n^{1/n}\ge\sqrt L$.
+
+Choosing one value per complementary pair in any order, completing by symmetry and testing avoidance gives $2,7,33,183,1122,7372$ at lengths $2,4,\ldots,12$. Does $c_n^{1/n}\to\sqrt L$? Diagonal symmetry forced $\pi(m)\le m$ at first contact. A half-turn gives no such implication.
+
+\section{Verification}
+\paragraph{Methods and verification.}
+AI systems assisted with search, checking arguments and the Lean formalization. The author directed the work and made the decisions. Trust in the formal result reduces to the formal definitions and the Lean kernel.
+
+Lean uses finite permutations, four ordered witnesses and $\pi^2=1$ for involutions (Table~\ref{map}). It takes the supremum of ordinary roots, with zeroth term one, and applies submultiplicativity to reciprocal counts. Theorem~\ref{main} is unconditional. Lean checks the lists and reductions in Corollary~\ref{short}. Its six literature inputs come in pairs, ordinary then involution. Exchange uses \lean{h_ext_ord}~\cite{BWX} and \lean{h_ext_inv}~\cite{Jag}. The rates for $123$ use \lean{h_ext_catalan}~\cite{BHPV} and \lean{h_ext_binomial}~\cite{SS}. For $1234$ they use \lean{h_ext_regev}~\cite{Reg} and \lean{h_ext_motzkin}~\cite{Reg,Ges}. Neither comparison in \S8 uses cited inputs. The stretched comparison assumes the proposed equivalents. Numerical transfers, fits, illustrations and six samples lie outside Lean. Lean proves~\eqref{cost}. Its upper bound holds even for $C$ in~\eqref{finite} enlarged by using $2T$ in the recurrence and $q_k+5$ in $P$.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}
+\captionof{table}{Formal results in the namespace \lean{Av1324Involution}.}\label{map}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Step & Declaration or declarations\\
+\midrule
+Definitions & \lean{Avoids1324}, \lean{avCount}, \lean{avInvCount}\\
+Counts and growth & \lean{supermul}, \lean{avCount_le}, \lean{ordinary_growth_rate}\\
+Reflection & \lean{half_le}, \lean{involution_liminf}\\
+Centre and sweep & \lean{Cell.center_exists}, \lean{Cell.Arm.step}\\
+Join and shift & \lean{Cell.splice_legal}, \lean{Cell.Chain.compatible}\\
+Boundary pruning & \lean{Cell.Tight.safe_of_boundaries}\\
+Assembly & \lean{Cell.Paired.extend}, \lean{Cell.Paired.finish}, \lean{Cell.Tight.pair}\\
+Decoding & \lean{Cell.Paired.decode}, \lean{Cell.Paired.pair_le}\\
+Comparison~\eqref{finite} & \lean{Cell.Tight.finite_comparison}\\
+Record order~\eqref{cost} & \lean{optimal_record_cost}\\
+Rate and~\eqref{target} & \lean{quantitative_comparison}, \lean{eventual_comparison}\\
+Fixed points~\eqref{lower} & \lean{fixed_lower}, \lean{fixedCount_le}, \lean{tendsto_fixed}\\
+Sharp inputs & \lean{Cell.Sharp.Side.sweep}, \lean{sharp_records}\\
+Necessary loss & \lean{Cell.Sharp.forced}, \lean{Cell.Sharp.Side.repair}\\
+Theorem~\ref{main} & \lean{tendsto_ordinary}, \lean{one_lt_growth}, \lean{tendsto_involutions}\\
+Corollary~\ref{short} & \lean{Pattern.bridge}, \lean{Pattern.rate_1324}, \lean{Pattern.short_patterns}\\
+Stretched factors & \lean{Stretch.reflection}, \lean{Stretch.upper}, \lean{Stretch.polynomial_iff}\\
+Half-turn & \lean{centro_lower}, \lean{centro_half}, \lean{centro_liminf}\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+\appendix
+\section{Optimizing the records}\label{tuning}
+Write $N=\log n$, $U=\log N$ and $V_z=\log F(n,\lfloor n/z\rfloor)$ for positive integers $z$. Take $n$ large enough that $U\ge16$, $U^4\le N$ and $N^4\le n$. For $j=\lfloor n/z\rfloor$, weighting each selected label by $1/z$ gives $F(n,j)z^{-j}\le(1+1/z)^n$. Hence
+\[
+ zV_z\le n(1+\log z).
+\]
+If $z\le n$, all subsets of the first $j$ labels qualify, as does every choice of one label from each of $j$ disjoint blocks of length $z$. Since $j\ge n/(2z)$,
+\[
+ n\le4zV_z,\qquad n\log z\le2zV_z .
+\]
+
+\paragraph{Upper bound.}
+Take $t=\lfloor N/(8U)\rfloor$ and $T=t^2$. Then $8tU\le N\le16tU$. The recursion gives $P\le4(12T)^t$ by induction, since $q_k$ is bounded by the partial scalar count through step $k$. Write $B=(12T)^t$. We have $\log B=t(\log 12+2\log t)\le N/2$, so $B^2\le n$. Hence $BN^2\le n$ and $P\log(n+1)\le8n/N$. The other terms have sum
+\[
+ 2(t+1)V_{t^2}+2V_t+\rho\log16
+ \le \frac nt\bigl(4(1+2U)+2(1+U)+\log16\bigr)
+ \le 32nU/t .
+\]
+Together these give the upper bound in~\eqref{cost}.
+
+\paragraph{Lower bound.}
+Suppose $C_0=\log C(n,t,T)<nU^2/(64N)$. Since $P\ge q_t\ge T^t$, we have $T^t\le C_0\le n$. Both $V_t,V_T$ are at most $C_0$. For $z=t,T$ with $z\le n$ the first lower estimate gives $16N<zU^2$, hence $z^2\ge N$ by $U^4\le N$. This last conclusion also holds if $z>n$. Thus $\log T,\log t\ge U/2$. Taking logarithms in $T^t\le n$ yields $tU\le2N$, so $t\le n$. The block choices now give
+\[
+ nU\le2n\log t\le4tV_t\le4tC_0\le8NC_0/U ,
+\]
+a contradiction. This proves~\eqref{cost} without imposing a size threshold on the parameters.
+
+\titleformat{name=\section,numberless}{\large\bfseries\color{ink}}{}{0pt}{\phantomsection\addcontentsline{toc}{section}{References}}
+\small
+\begin{thebibliography}{99}
+\bibitem{BGP} C. Bean, A. J. Guttmann and J. Pantone. Enumerating pattern-avoiding involutions using combinatorial exploration. \arx{2609.04352v1}, 2026.
+\bibitem{BB} D. Bevan, R. Brignall, A. Elvey Price and J. Pantone. A structural characterisation of $\operatorname{Av}(1324)$ and new bounds on its growth rate. \emph{European J. Combin.} 88 (2020), 103115. \doi{10.1016/j.ejc.2020.103115}. \arx{1711.10325v3}.
+\bibitem{BHPV} M. Bóna, C. Homberger, J. Pantone and V. Vatter. Pattern-avoiding involutions: exact and asymptotic enumeration. \emph{Australas. J. Combin.} 64 (2016), 88--119. \arx{1310.7003v3}.
+\bibitem{CJS} A. Claesson, V. Jelínek and E. Steingrímsson. Upper bounds for the Stanley--Wilf limit of 1324 and other layered patterns. \emph{J. Combin. Theory Ser. A} 119 (2012), 1680--1691. \doi{10.1016/j.jcta.2012.05.006}. \arx{1111.5736v1}.
+\bibitem{Gu} Q. (Alex) Gu. The growth rate of 1324-avoiding permutations is between $32/3$ and $12.994$. Zenodo, 2026. \doi{10.5281/zenodo.25225813}.
+\bibitem{KM} I. Kleiner and T. Mansour. Growth and record statistics of 1324-avoiding permutations. \arx{2612.32004v1}, 2026.
+\bibitem{Arr} R. Arratia. On the Stanley--Wilf conjecture for the number of permutations avoiding a given pattern. \emph{Electron. J. Combin.} 6 (1999), N1. \doi{10.37236/1477}.
+\bibitem{BHV} R. Brignall, S. Huczynska and V. Vatter. Simple permutations and algebraic generating functions. \emph{J. Combin. Theory Ser. A} 115 (2008), 423--441.
+\bibitem{CGZ} A. R. Conway, A. J. Guttmann and P. Zinn-Justin. 1324-avoiding permutations revisited. \emph{Adv. Appl. Math.} 96 (2018), 312--333. \arx{1709.01248v2}.
+\bibitem{SS} R. Simion and F. W. Schmidt. Restricted permutations. \emph{European J. Combin.} 6 (1985), 383--406.
+\bibitem{BWX} J. Backelin, J. West and G. Xin. Wilf-equivalence for singleton classes. \emph{Adv. Appl. Math.} 38 (2007), 133--148.
+\bibitem{Jag} A. D. Jaggard. Prefix exchanging and pattern avoidance by involutions. \emph{Electron. J. Combin.} 9(2) (2003), R16.
+\bibitem{Gui} O. Guibert. \emph{Combinatoire des permutations à motifs exclus, en liaison avec mots, cartes planaires et tableaux de Young}. PhD thesis, Université Bordeaux I, 1995.
+\bibitem{GPP} O. Guibert, E. Pergola and R. Pinzani. Vexillary involutions are enumerated by Motzkin numbers. \emph{Ann. Comb.} 5 (2001), 153--174.
+\bibitem{Reg} A. Regev. Asymptotic values for degrees associated with strips of Young diagrams. \emph{Adv. Math.} 41 (1981), 115--136.
+\bibitem{Ges} I. M. Gessel. Symmetric functions and P-recursiveness. \emph{J. Combin. Theory Ser. A} 53 (1990), 257--285.
+\end{thebibliography}
+\end{document}
